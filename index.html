@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undel Report & Tracking System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Printable area styles for AU Label */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printLabelArea, #printLabelArea * {
+                visibility: visible;
+            }
+            #printLabelArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="h-full overflow-hidden text-slate-800">
+
+    <!-- APP ROOT CONTAINER -->
+    <div id="app" class="h-full flex flex-col">
+        
+        <!-- LOGIN SCREEN -->
+        <div id="loginScreen" class="flex-1 flex items-center justify-center bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 p-4">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100 transform transition-all">
+                <div class="px-8 pt-8 pb-6 text-center bg-gradient-to-b from-indigo-50/50 to-white">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200 mb-4">
+                        <i class="fa-solid fa-truck-ramp-box text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Undel Tracking System</h2>
+                    <p class="text-sm text-slate-500 mt-1">Silakan masuk dengan akun database Anda</p>
+                </div>
+                
+                <form id="loginForm" class="px-8 pb-8 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Username / Employee ID</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="usernameInput" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder-slate-400" placeholder="E001, E002, E003...">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="passwordInput" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder-slate-400" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <div id="loginError" class="hidden text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg p-3 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-sm"></i>
+                        <span id="loginErrorMsg">Username atau Password salah!</span>
+                    </div>
+
+                    <div class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3 border border-slate-150">
+                        <span class="font-bold text-slate-700 block mb-1">Akun Demo Tersedia:</span>
+                        <div class="grid grid-cols-2 gap-x-2 gap-y-1">
+                            <div>• <span class="font-semibold text-indigo-600">E001</span> (Owner)</div>
+                            <div>• <span class="font-semibold text-indigo-600">E002</span> (Supervisor)</div>
+                            <div>• <span class="font-semibold text-indigo-600">E003</span> (Kordinator)</div>
+                            <div>• <span class="font-semibold text-indigo-600">E004</span> (Admin/Agent)</div>
+                        </div>
+                        <div class="mt-1 text-[10px] text-slate-400 italic">Password semua akun sama: <strong class="text-slate-600">admin123</strong></div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-100 transition-all duration-150">
+                        Masuk ke Dashboard
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MAIN DASHBOARD SCREEN (HIDDEN BY DEFAULT) -->
+        <div id="mainDashboard" class="hidden flex-1 flex overflow-hidden">
+            
+            <!-- LEFT SIDEBAR -->
+            <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col z-20 shadow-xl border-r border-slate-800">
+                <!-- Branding Header -->
+                <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-truck-ramp-box"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm font-bold text-white tracking-wide leading-none">Undel Report</h1>
+                        <span class="text-[10px] text-slate-400">Tracking System v2.1</span>
+                    </div>
+                </div>
+
+                <!-- User Session & Status Card -->
+                <div class="p-4 bg-slate-800/50 border-b border-slate-800/80">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold border-2 border-slate-700 text-sm" id="userAvatar">
+                                AD
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-800 bg-emerald-500" id="userStatusIndicator"></span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-semibold text-white truncate" id="userNameLabel">Active Agent</h4>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-900/50 text-indigo-300 font-medium border border-indigo-800/40 uppercase" id="userRoleLabel">Admin</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="block text-[10px] text-slate-400 uppercase tracking-wider font-semibold mb-1">Status Keaktifan Anda:</label>
+                        <select id="myStatusSelect" class="w-full bg-slate-800 text-xs border border-slate-700 rounded-lg py-1.5 px-2 text-white focus:outline-none focus:border-indigo-500">
+                            <option value="ACTIVE" selected>🟢 ACTIVE</option>
+                            <option value="ISOMA">🟡 ISOMA</option>
+                            <option value="BRIEFING COACHING">🔵 BRIEFING COACHING</option>
+                            <option value="TOILET">🚽 TOILET</option>
+                            <option value="ON A CALL">📞 ON A CALL</option>
+                            <option value="IN A MEETING">👥 IN A MEETING</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-house text-lg w-5 text-center"></i>
+                        <span>Dashboard / Home</span>
+                    </button>
+                    
+                    <button onclick="switchTab('input')" id="nav-input" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-file-pen text-lg w-5 text-center"></i>
+                        <span>Input Cases / Rekap</span>
+                    </button>
+                    
+                    <button onclick="switchTab('list')" id="nav-list" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-list-check text-lg w-5 text-center"></i>
+                        <span>Daftar Cases / List</span>
+                    </button>
+
+                    <div id="nav-handover-title" class="pt-2 pb-1 px-3">
+                        <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Handover Workflow</span>
+                    </div>
+
+                    <button onclick="switchTab('ho-return')" id="nav-ho-return" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-reply text-lg w-5 text-center"></i>
+                        <span>Handover Return</span>
+                    </button>
+
+                    <button onclick="switchTab('ho-au')" id="nav-ho-au" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-truck-fast text-lg w-5 text-center"></i>
+                        <span>Handover AU Ex Undel</span>
+                    </button>
+
+                    <button onclick="switchTab('ho-asm')" id="nav-ho-asm" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-boxes-packing text-lg w-5 text-center"></i>
+                        <span>Handover ASM</span>
+                    </button>
+
+                    <div id="nav-divider-report" class="pt-2 border-t border-slate-800/80 my-2"></div>
+                    
+                    <button onclick="switchTab('report')" id="nav-report" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-chart-line text-lg w-5 text-center"></i>
+                        <span>Report Cases / Users</span>
+                    </button>
+                    
+                    <button onclick="switchTab('database')" id="nav-database" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-database text-lg w-5 text-center"></i>
+                        <span>Database Master</span>
+                    </button>
+                    
+                    <button onclick="switchTab('chat')" id="nav-chat" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-comments text-lg w-5 text-center"></i>
+                        <div class="flex-1 flex justify-between items-center">
+                            <span>Chat Hub</span>
+                            <span class="bg-indigo-600 text-[10px] text-white px-1.5 py-0.5 rounded-full" id="chatBadge">3</span>
+                        </div>
+                    </button>
+                </nav>
+
+                <!-- Footer Sidebar with Inactivity Timer -->
+                <div class="p-4 border-t border-slate-800 bg-slate-950/40 text-xs text-slate-300">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span>Sesi Idle:</span>
+                        <span id="idleTimer" class="font-mono text-red-400 font-semibold">15:00</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden mb-3">
+                        <div id="idleProgressBar" class="bg-indigo-500 h-full transition-all duration-1000" style="width: 100%"></div>
+                    </div>
+                    
+                    <button onclick="handleLogout()" class="w-full py-2 bg-slate-800 hover:bg-rose-950/50 hover:text-rose-400 border border-slate-755 text-slate-300 rounded-lg text-xs font-semibold transition-all">
+                        <i class="fa-solid fa-sign-out-alt mr-1.5"></i> Keluar Sistem
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN AREA -->
+            <main class="flex-1 flex flex-col min-w-0 bg-slate-50 relative">
+                
+                <!-- TOP HEADER -->
+                <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shadow-sm z-10 shrink-0">
+                    <div class="flex items-center gap-4">
+                        <button class="md:hidden text-slate-500 focus:outline-none">
+                            <i class="fa-solid fa-bars text-xl"></i>
+                        </button>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2" id="currentSectionTitle">
+                            Dashboard / Home
+                        </h2>
+                    </div>
+                    
+                    <!-- Top Action / Info Area -->
+                    <div class="flex items-center gap-4">
+                        <!-- Simulated Quick Activity Bar for Coordinator view -->
+                        <div id="quickAgentOnlineBar" class="hidden md:flex items-center gap-2 text-xs text-slate-500 border-r border-slate-200 pr-4">
+                            <span class="font-semibold text-emerald-600 flex items-center gap-1">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                4 Online
+                            </span>
+                            <span class="text-slate-300">|</span>
+                            <span class="text-rose-500 font-semibold">1 Offline</span>
+                        </div>
+
+                        <!-- User ID Quick Badge -->
+                        <div class="flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl">
+                            <span class="text-slate-500 text-xs font-medium">Employee ID:</span>
+                            <span class="font-bold text-indigo-700 text-xs" id="quickEmployeeId">E004</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- MAIN WORKSPACE -->
+                <div class="flex-1 overflow-y-auto p-6 space-y-6" id="workspace">
+
+                    <!-- SECTION 1: DASHBOARD / HOME -->
+                    <div id="section-home" class="space-y-6">
+                        <!-- Date Filter Block -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-2">
+                                <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                    <i class="fa-solid fa-calendar-days text-sm"></i>
+                                </div>
+                                <span class="text-sm font-semibold text-slate-800">Filter Tanggal Analisis</span>
+                            </div>
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-slate-500">Mulai:</span>
+                                    <input type="date" id="homeFromDate" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-slate-500">Sampai:</span>
+                                    <input type="date" id="homeThruDate" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <button onclick="applyHomeFilters()" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-magnifying-glass"></i> GO
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stats Cards (Grid 1x4) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Card 1: Total Cases -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between h-32 relative overflow-hidden group hover:shadow-md transition-all">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Cases (MTD)</p>
+                                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="statTotalCases">312</h3>
+                                    </div>
+                                    <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+                                        <i class="fa-solid fa-boxes-stacked"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-auto">
+                                    <span class="text-xs text-slate-500">YTD Update: <strong>1.450</strong></span>
+                                    <span class="absolute bottom-3 right-4 text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white shadow-sm shadow-blue-100">+12% MTD</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Handover AU (Delivered Target) -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between h-32 relative overflow-hidden group hover:shadow-md transition-all">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Handover AU Ex Undel</p>
+                                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="statDelivered">186</h3>
+                                    </div>
+                                    <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-auto">
+                                    <span class="text-xs text-slate-500">Penyelesaian Berhasil</span>
+                                    <span class="absolute bottom-3 right-4 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-100">59.6%</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Warehouse Hold / ASM -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between h-32 relative overflow-hidden group hover:shadow-md transition-all">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Warehouse Hold (ASM)</p>
+                                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="statHold">72</h3>
+                                    </div>
+                                    <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
+                                        <i class="fa-solid fa-warehouse"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-auto">
+                                    <span class="text-xs text-slate-500">Dalam Gudang Pending</span>
+                                    <span class="absolute bottom-3 right-4 text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white shadow-sm shadow-amber-100">23.1%</span>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Returned Cases -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between h-32 relative overflow-hidden group hover:shadow-md transition-all">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Handover Return</p>
+                                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="statReturned">54</h3>
+                                    </div>
+                                    <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
+                                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-auto">
+                                    <span class="text-xs text-slate-500">Tindakan Retur Outbound</span>
+                                    <span class="absolute bottom-3 right-4 text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white shadow-sm shadow-rose-100">17.3%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Grid (Rows of Insights) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Trend Line Chart -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-slate-800 text-sm">Tren Kasus Undelivered</h3>
+                                    <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+                                        <button onclick="setTrendInterval('day')" id="trend-day" class="trend-tab-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white text-indigo-600 shadow-sm">Day</button>
+                                        <button onclick="setTrendInterval('week')" id="trend-week" class="trend-tab-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500">Week</button>
+                                        <button onclick="setTrendInterval('month')" id="trend-month" class="trend-tab-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500">Month</button>
+                                    </div>
+                                </div>
+                                <div class="h-64 flex items-center justify-center">
+                                    <canvas id="trendChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Case Status Doughnut Chart -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                                <h3 class="font-bold text-slate-800 text-sm mb-4">Status Kasus &amp; Progress</h3>
+                                <div class="h-48 flex items-center justify-center relative">
+                                    <canvas id="statusChart"></canvas>
+                                </div>
+                                <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span> <span>On Follow Up</span></div>
+                                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> <span>HO AU (Delivery)</span></div>
+                                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> <span>HO ASM (Warehouse)</span></div>
+                                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> <span>HO Return</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Category Undel (Highest Contribution) -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                                <h3 class="font-bold text-slate-800 text-sm mb-4">Acuan Kontribusi Kategori Undel</h3>
+                                <div class="h-60 flex items-center justify-center">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Priority Radar/Polar Chart -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                                <h3 class="font-bold text-slate-800 text-sm mb-4">Tingkat Prioritas Kasus</h3>
+                                <div class="h-60 flex items-center justify-center">
+                                    <canvas id="priorityChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Sub Category and Segment Contribution -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                                <h3 class="font-bold text-slate-800 text-sm mb-3">Segmentasi &amp; Sub-Category</h3>
+                                <div class="space-y-4 flex-1 flex flex-col justify-center">
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span>Segmentasi: B2B (Premium)</span>
+                                            <span class="text-indigo-600">45%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-100 rounded-full h-2">
+                                            <div class="bg-indigo-600 h-2 rounded-full" style="width: 45%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span>Segmentasi: C2C (Social Commerce)</span>
+                                            <span class="text-blue-500">35%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-100 rounded-full h-2">
+                                            <div class="bg-blue-500 h-2 rounded-full" style="width: 35%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span>Segmentasi: B2C (E-Commerce)</span>
+                                            <span class="text-emerald-500">20%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-100 rounded-full h-2">
+                                            <div class="bg-emerald-500 h-2 rounded-full" style="width: 20%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="border-t border-slate-100 pt-3">
+                                        <span class="text-[11px] text-slate-500 uppercase font-semibold block mb-2">Kontribusi Terbesar Sub-Kategori:</span>
+                                        <div class="flex items-center justify-between text-xs text-slate-700 bg-slate-50 p-2 rounded-xl">
+                                            <span>Alamat Kurang Lengkap</span>
+                                            <span class="font-extrabold text-indigo-700">38 Kasus</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: RECAPITULATION CASES / INPUT CASES -->
+                    <div id="section-input" class="hidden space-y-6">
+                        <!-- Head Bar inside Section -->
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">Form Pendaftaran Kasus Undelivered</h3>
+                                <p class="text-xs text-slate-500">Input 30 fields data rekapitulasi pengiriman secara akurat.</p>
+                            </div>
+                            <!-- Bulk Actions -->
+                            <div class="flex items-center gap-2">
+                                <button onclick="triggerBulkUpload()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload Case
+                                </button>
+                                <button onclick="fillMockForm()" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition-all">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto-fill Demo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 30-Field Form Card -->
+                        <form id="recapitulationForm" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+                            
+                            <!-- Form Block 1: Shipment & Base Information -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-4 border-b border-indigo-50 pb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-tag"></i> 1. Informasi Utama Pengiriman
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <!-- 1. Rekap Date -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Rekap Date <span class="text-rose-500">*</span></label>
+                                        <input type="date" id="field-rekap-date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 2. Connote -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Connote <span class="text-rose-500">*</span></label>
+                                        <input type="text" id="field-connote" placeholder="EX: EXP882910" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 3. ID Customer -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#ID Customer <span class="text-rose-500">*</span></label>
+                                        <select id="field-id-customer" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <!-- Dynamic options from DB -->
+                                        </select>
+                                    </div>
+                                    <!-- 4. Origin -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Origin <span class="text-rose-500">*</span></label>
+                                        <select id="field-origin" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <!-- Dynamic options from DB -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Block 2: Service & Categorization -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-4 border-b border-indigo-50 pb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-info"></i> 2. Layanan &amp; Kategorisasi Drilldown
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <!-- 5. Destination -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Destination <span class="text-rose-500">*</span></label>
+                                        <select id="field-destination" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <!-- Dynamic -->
+                                        </select>
+                                    </div>
+                                    <!-- 6. Service (Drilldown) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Service (Drilldown) <span class="text-rose-500">*</span></label>
+                                        <select id="field-service" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="">Pilih Service</option>
+                                            <option value="REGULER">Reguler</option>
+                                            <option value="EXPRESS">Express (Next Day)</option>
+                                            <option value="CARGO">Cargo (Bulk)</option>
+                                            <option value="SAME DAY">Same Day</option>
+                                        </select>
+                                    </div>
+                                    <!-- 7. Payment Type -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Payment Type <span class="text-rose-500">*</span></label>
+                                        <select id="field-payment-type" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="COD">COD (Cash on Delivery)</option>
+                                            <option value="PREPAID">Prepaid (Lunas)</option>
+                                            <option value="POSTPAID">Postpaid (Invoice Bulanan)</option>
+                                        </select>
+                                    </div>
+                                    <!-- 8. Category (Drilldown) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Category (Drilldown) <span class="text-rose-500">*</span></label>
+                                        <select id="field-category" onchange="updateCaseTypeDrilldown()" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="">Pilih Kategori</option>
+                                            <option value="ALAMAT">Alamat Bermasalah</option>
+                                            <option value="PENERIMA">Masalah Penerima</option>
+                                            <option value="OPERASIONAL">Faktor Operasional</option>
+                                            <option value="FORCE MAJEURE">Force Majeure</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Block 3: Case Tracking Sources -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-4 border-b border-indigo-50 pb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-code-branch"></i> 3. Sumber &amp; Pelacakan Tiket
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <!-- 9. Case Type (Drilldown) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Case Type (Drilldown)</label>
+                                        <select id="field-case-type" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="">-- Hubungkan Kategori Dulu --</option>
+                                        </select>
+                                    </div>
+                                    <!-- 10. Source By -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#SOURCE BY (Drilldown)</label>
+                                        <select id="field-source-by" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="CS CENTER">Customer Service Center</option>
+                                            <option value="WH ADMIN">Warehouse Admin Portal</option>
+                                            <option value="COURIER APP">Courier Mobile App</option>
+                                            <option value="CLIENT API">Direct Client API Integrated</option>
+                                        </select>
+                                    </div>
+                                    <!-- 11. Info By Name -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Info BY (Name)</label>
+                                        <input type="text" id="field-info-by" placeholder="Nama Pelapor/Sistem" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 12. BAG -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#BAG (Bagging ID)</label>
+                                        <input type="text" id="field-bag" placeholder="BAG-X889" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Block 4: Dates & Assignees -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-4 border-b border-indigo-50 pb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-clock-rotate-left"></i> 4. Tanggal Penanganan &amp; Pelaksana
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <!-- 13. Action Date -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Action Date <span class="text-rose-500">*</span></label>
+                                        <input type="date" id="field-action-date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 14. Action By -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Action By</label>
+                                        <input type="text" id="field-action-by" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500" readonly>
+                                    </div>
+                                    <!-- 15. Close Date -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Close Date (Optional)</label>
+                                        <input type="date" id="field-close-date" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 16. Close By -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Close By (Optional)</label>
+                                        <input type="text" id="field-close-by" placeholder="Nama Admin Penutup" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Block 5: Target SLAs, Priorities, and Core Statuses -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-4 border-b border-indigo-50 pb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> 5. SLA, Prioritas &amp; Status Core
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <!-- 17. Actual/SLA -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Actual/SLA (Hari Kerja)</label>
+                                        <input type="number" id="field-actual-sla" value="2" min="1" max="14" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 18. Priority (Drilldown) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Priority (Drilldown) <span class="text-rose-500">*</span></label>
+                                        <select id="field-priority" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="MEDIUM">MEDIUM (Sesuai Antrean)</option>
+                                            <option value="HIGH">HIGH (Target 24 Jam)</option>
+                                            <option value="URGENT">URGENT (Langsung Tangani)</option>
+                                        </select>
+                                    </div>
+                                    <!-- 19. Status (Drilldown) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Status (Drilldown) <span class="text-rose-500">*</span></label>
+                                        <select id="field-status" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="On Follow Up Undel">On Follow Up Undel</option>
+                                        </select>
+                                    </div>
+                                    <!-- 20. Keterangan -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Keterangan</label>
+                                        <input type="text" id="field-keterangan" placeholder="Kondisi Paket / Isu utama" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Block 6: Consignee & Details -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-4 border-b border-indigo-50 pb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-address-card"></i> 6. Detail Penerima (Consignee) &amp; Lokasi
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <!-- 21. Remarks -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Remarks</label>
+                                        <input type="text" id="field-remarks" placeholder="Instruksi Khusus Courier" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 22. Cnee (Consignee Name) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Cnee (Nama Penerima) <span class="text-rose-500">*</span></label>
+                                        <input type="text" id="field-cnee" required placeholder="Nama Penerima" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 23. Address -->
+                                    <div class="lg:col-span-2">
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Address <span class="text-rose-500">*</span></label>
+                                        <input type="text" id="field-address" required placeholder="Alamat Lengkap Tujuan" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Block 7: Courier Assignment & Evidence -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-4 border-b border-indigo-50 pb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-person-military-pointing"></i> 7. Kurir, Karyawan Penanggungjawab &amp; Bukti Foto
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <!-- 24. Phone Number -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Phone Number <span class="text-rose-500">*</span></label>
+                                        <input type="tel" id="field-phone" required placeholder="08XXXXXXXXXX" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 25. Courier ID -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Courier ID</label>
+                                        <input type="text" id="field-courier-id" placeholder="C-082" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <!-- 26. Employee ID -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Employee ID</label>
+                                        <input type="text" id="field-employee-id" class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none" readonly>
+                                    </div>
+                                    <!-- 27. Employee Name -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Employee Name</label>
+                                        <input type="text" id="field-employee-name" class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none" readonly>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                    <!-- 28. Area (Drilldown) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Area (Drilldown) <span class="text-rose-500">*</span></label>
+                                        <select id="field-area" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="CENTRAL JAKARTA">Central Jakarta</option>
+                                            <option value="WEST SURABAYA">West Surabaya</option>
+                                            <option value="SOUTH BANDUNG">South Bandung</option>
+                                            <option value="NORTH MEDAN">North Medan</option>
+                                            <option value="EAST MAKASSAR">East Makassar</option>
+                                        </select>
+                                    </div>
+                                    <!-- 29. Last Status Update (Drilldown) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Last Status Update</label>
+                                        <select id="field-last-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="AU TO COURIER">AU TO COURIER (Dikirim Ulang Kurir)</option>
+                                            <option value="HOLD IN WAREHOUSE">HOLD IN WAREHOUSE (Ditahan di Loket)</option>
+                                            <option value="RETURN TO SENDER">RETURN TO SENDER (Proses Retur ke Pengirim)</option>
+                                            <option value="RESOLVED DELIVERED">RESOLVED DELIVERED (Selesai Kirim)</option>
+                                        </select>
+                                    </div>
+                                    <!-- 30. Evidence -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">#Evidence (Photo Link / Upload)</label>
+                                        <input type="text" id="field-evidence" placeholder="https://bukti-foto-link..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Bar -->
+                            <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                                <button type="reset" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-750 font-semibold rounded-xl text-xs transition-all">
+                                    Reset Form
+                                </button>
+                                <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs shadow-md shadow-indigo-100 transition-all">
+                                    Simpan Kasus Baru
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- SECTION 3: LIST CASES / DAFTAR CASES -->
+                    <div id="section-list" class="hidden space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">Daftar Penanganan Kasus (On Follow Up)</h3>
+                                <p class="text-xs text-slate-500">Kelola tindakan khusus pada kiriman aktif yang sedang dalam masa follow up.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-500">Urutkan:</span>
+                                <select id="listSortBy" onchange="renderCaseList()" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-700">
+                                    <option value="newest">Terbaru</option>
+                                    <option value="priority">Prioritas Tinggi</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Main Table Container -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-3 px-4">Connote</th>
+                                            <th class="py-3 px-4">Cnee / Penerima</th>
+                                            <th class="py-3 px-4">Destinasi</th>
+                                            <th class="py-3 px-4">Prioritas</th>
+                                            <th class="py-3 px-4">Agent Handling</th>
+                                            <th class="py-3 px-4 text-center">Status Case</th>
+                                            <th class="py-3 px-4 text-center">Tindakan Khusus (Action)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="caseTableBody" class="divide-y divide-slate-100 text-xs">
+                                        <!-- Dynamic rows rendering -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION: HANDOVER RETURN -->
+                    <div id="section-ho-return" class="hidden space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Handover Return (HO To Outbound)</h3>
+                            <p class="text-xs text-slate-500">Proses penyerahan paket retur ke tim Outbound untuk dikembalikan ke pengirim.</p>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-3 px-4">Connote</th>
+                                            <th class="py-3 px-4">No. Resi Return</th>
+                                            <th class="py-3 px-4">Cnee / Penerima</th>
+                                            <th class="py-3 px-4">Destinasi</th>
+                                            <th class="py-3 px-4">SLA</th>
+                                            <th class="py-3 px-4">Status</th>
+                                            <th class="py-3 px-4 text-center">Aksi Serah Terima</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hoReturnTableBody" class="divide-y divide-slate-100 text-xs">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION: HANDOVER AU EX UNDEL -->
+                    <div id="section-ho-au" class="hidden space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Handover AU Ex Undel (HO To Delivery)</h3>
+                            <p class="text-xs text-slate-500">Proses serah terima paket yang beralamat baru ke kurir delivery.</p>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-3 px-4">Connote</th>
+                                            <th class="py-3 px-4">Alamat Baru Tambahan</th>
+                                            <th class="py-3 px-4">Cnee / Penerima</th>
+                                            <th class="py-3 px-4">SLA</th>
+                                            <th class="py-3 px-4">Status</th>
+                                            <th class="py-3 px-4 text-center">Aksi Serah Terima</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hoAuTableBody" class="divide-y divide-slate-100 text-xs">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION: HANDOVER ASM -->
+                    <div id="section-ho-asm" class="hidden space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Handover ASM (HO To ASM)</h3>
+                            <p class="text-xs text-slate-500">Proses penyimpanan dan serah terima dokumen serta barang ke loket penahanan (ASM/Station Manager).</p>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-3 px-4">Connote</th>
+                                            <th class="py-3 px-4">Dokumen Warehouse</th>
+                                            <th class="py-3 px-4">Cnee / Penerima</th>
+                                            <th class="py-3 px-4">SLA</th>
+                                            <th class="py-3 px-4">Status</th>
+                                            <th class="py-3 px-4 text-center">Aksi Serah Terima</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hoAsmTableBody" class="divide-y divide-slate-100 text-xs">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: REPORT USERS / REPORT CASES -->
+                    <div id="section-report" class="hidden space-y-6">
+                        <!-- Custom Date Filter -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-2">
+                                <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                    <i class="fa-solid fa-users-gear text-sm"></i>
+                                </div>
+                                <span class="text-sm font-semibold text-slate-800">Filter Tanggal Laporan Agen</span>
+                            </div>
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-slate-500">Mulai:</span>
+                                    <input type="date" id="reportFromDate" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-slate-500">Sampai:</span>
+                                    <input type="date" id="reportThruDate" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <button onclick="applyReportFilters()" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-magnifying-glass"></i> GO
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- KPI Status Summary Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- Card 1: Over KPI -->
+                            <div class="bg-emerald-50 border border-emerald-100 p-5 rounded-2xl flex items-center justify-between relative overflow-hidden h-28">
+                                <div>
+                                    <p class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Over KPI / Diatas Target</p>
+                                    <h3 class="text-3xl font-extrabold text-emerald-950 mt-1">2 Agents</h3>
+                                    <p class="text-[10px] text-emerald-600 mt-1">SLA Penyelesaian &lt; 24 Jam</p>
+                                </div>
+                                <div class="text-emerald-500 text-4xl opacity-30">
+                                    <i class="fa-solid fa-award"></i>
+                                </div>
+                                <span class="absolute bottom-2 right-3 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white flex items-center gap-1">
+                                    <i class="fa-solid fa-chevron-up"></i> Over KPI
+                                </span>
+                            </div>
+
+                            <!-- Card 2: Sesuai KPI -->
+                            <div class="bg-indigo-50 border border-indigo-100 p-5 rounded-2xl flex items-center justify-between relative overflow-hidden h-28">
+                                <div>
+                                    <p class="text-xs font-bold text-indigo-800 uppercase tracking-wider">Sesuai KPI / On Track</p>
+                                    <h3 class="text-3xl font-extrabold text-indigo-950 mt-1">1 Agents</h3>
+                                    <p class="text-[10px] text-indigo-600 mt-1">SLA Penyelesaian Sesuai Standar</p>
+                                </div>
+                                <div class="text-indigo-500 text-4xl opacity-30">
+                                    <i class="fa-solid fa-square-poll-vertical"></i>
+                                </div>
+                                <span class="absolute bottom-2 right-3 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white flex items-center gap-1">
+                                    <i class="fa-solid fa-check"></i> Sesuai KPI
+                                </span>
+                            </div>
+
+                            <!-- Card 3: Dibawah KPI -->
+                            <div class="bg-rose-50 border border-rose-100 p-5 rounded-2xl flex items-center justify-between relative overflow-hidden h-28">
+                                <div>
+                                    <p class="text-xs font-bold text-rose-800 uppercase tracking-wider">Dibawah KPI / Perlu Evaluasi</p>
+                                    <h3 class="text-3xl font-extrabold text-rose-950 mt-1">1 Agents</h3>
+                                    <p class="text-[10px] text-rose-600 mt-1">Penyelesaian di luar batas SLA</p>
+                                </div>
+                                <div class="text-rose-500 text-4xl opacity-30">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <span class="absolute bottom-2 right-3 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white flex items-center gap-1">
+                                    <i class="fa-solid fa-chevron-down"></i> Di bawah
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- KPI & Team Performance charts -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- Team Leaderboard chart -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                                <h3 class="font-bold text-slate-800 text-sm mb-4">Kontribusi Penyelesaian Kasus per Agent</h3>
+                                <div class="h-64 flex items-center justify-center">
+                                    <canvas id="agentContributionChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- SLA Trends chart -->
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                                <h3 class="font-bold text-slate-800 text-sm mb-4">Tren Rata-Rata SLA per Agent</h3>
+                                <div class="h-64 flex items-center justify-center">
+                                    <canvas id="agentSlaChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 5: DATABASE MASTER -->
+                    <div id="section-database" class="hidden space-y-6">
+                        <!-- Top Tabs in DB section -->
+                        <div class="flex border-b border-slate-200">
+                            <button onclick="switchDbSubTab('agent')" id="db-tab-agent" class="db-sub-tab px-4 py-2 border-b-2 border-indigo-600 text-indigo-600 font-bold text-sm">Database Karyawan / Agent</button>
+                            <button onclick="switchDbSubTab('other')" id="db-tab-other" class="db-sub-tab px-4 py-2 border-b-2 border-transparent text-slate-500 font-semibold text-sm hover:text-slate-800">DB Wilayah &amp; Customer</button>
+                        </div>
+
+                        <!-- Subtab: Agent Database -->
+                        <div id="db-content-agent" class="space-y-6">
+                            <!-- Coordinator Online Monitor -->
+                            <div id="coordinatorMonitorCard" class="bg-slate-900 text-slate-100 p-5 rounded-2xl shadow-lg border border-slate-800 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">Pemantau Keaktifan Real-Time (Coordinator View)</h4>
+                                    </div>
+                                    <span class="text-xs bg-indigo-900 px-3 py-1 rounded-xl text-indigo-300 font-bold">Akses Kordinator Aktif</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="agentLiveStatusGrid">
+                                    <!-- Dynamic Live Monitoring -->
+                                </div>
+                            </div>
+
+                            <!-- Form Create New Agent -->
+                            <div id="createAgentSection" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                                <h3 class="font-bold text-slate-800 text-sm">Registrasi Akun Agent Baru</h3>
+                                <div id="ownerOnlyWarning" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-100 p-3 rounded-xl flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-exclamation text-sm"></i>
+                                    <span>Akses Terbatas: Hanya pengguna dengan Role <strong>Owner</strong> yang diperkenankan untuk meregistrasi/menambahkan karyawan baru.</span>
+                                </div>
+                                <form id="createAgentForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Employee ID</label>
+                                        <input type="text" id="newAgentId" required placeholder="EX: E005" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Nama Karyawan</label>
+                                        <input type="text" id="newAgentName" required placeholder="Nama Lengkap" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Role Akun</label>
+                                        <select id="newAgentRole" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500">
+                                            <option value="Admin">Admin / Tracer</option>
+                                            <option value="Kordinator">Kordinator</option>
+                                            <option value="Supervisor">Supervisor</option>
+                                            <option value="Owner">Owner</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex items-end">
+                                        <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-md shadow-indigo-100 transition-all">
+                                            <i class="fa-solid fa-user-plus mr-1"></i> Tambahkan Agent
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Active Employee List Table -->
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                                <div class="px-5 py-4 border-b border-slate-100">
+                                    <h4 class="font-bold text-slate-800 text-sm">Daftar Akun Database Karyawan</h4>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-xs border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-50 text-[11px] text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
+                                                <th class="p-4">Employee ID</th>
+                                                <th class="p-4">Nama Lengkap</th>
+                                                <th class="p-4">Role Akses</th>
+                                                <th class="p-4">Status Default</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="agentTableBody" class="divide-y divide-slate-100 text-slate-700">
+                                            <!-- Dynamic rendering -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subtab: Regions & Customers -->
+                        <div id="db-content-other" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Origin List Card -->
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                                <div class="p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                                    <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Database Origin</h4>
+                                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-[10px] text-indigo-600 font-bold" id="badge-total-origin">4 Area</span>
+                                </div>
+                                <div class="p-3 bg-slate-50/50 border-b border-slate-150 db-add-form">
+                                    <form id="addOriginForm" class="flex gap-2">
+                                        <input type="text" id="newOriginInput" required placeholder="Tambah Origin..." class="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                        <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm"><i class="fa-solid fa-plus"></i></button>
+                                    </form>
+                                </div>
+                                <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto flex-1" id="db-origin-list">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+
+                            <!-- Destination List Card -->
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                                <div class="p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                                    <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Database Destination</h4>
+                                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-[10px] text-indigo-600 font-bold" id="badge-total-destination">4 Area</span>
+                                </div>
+                                <div class="p-3 bg-slate-50/50 border-b border-slate-150 db-add-form">
+                                    <form id="addDestinationForm" class="flex gap-2">
+                                        <input type="text" id="newDestinationInput" required placeholder="Tambah Destinasi..." class="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                        <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm"><i class="fa-solid fa-plus"></i></button>
+                                    </form>
+                                </div>
+                                <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto flex-1" id="db-destination-list">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+
+                            <!-- Customers Card -->
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                                <div class="p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                                    <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Database Customer Aktif</h4>
+                                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-[10px] text-indigo-600 font-bold" id="badge-total-customer">4 Cust</span>
+                                </div>
+                                <div class="p-3 bg-slate-50/50 border-b border-slate-150 db-add-form">
+                                    <form id="addCustomerForm" class="flex flex-col gap-2">
+                                        <div class="flex gap-2">
+                                            <input type="text" id="newCustId" required placeholder="ID: CUST-005" class="w-1/3 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                            <input type="text" id="newCustName" required placeholder="Nama Customer Baru..." class="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                            <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm"><i class="fa-solid fa-plus"></i></button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto flex-1" id="db-customer-list">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 6: CHAT HUB -->
+                    <div id="section-chat" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[520px]">
+                        <!-- Chat Header -->
+                        <div class="bg-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-800">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-white uppercase tracking-wider">Grup Diskusi Penanganan Undel</h4>
+                                    <p class="text-[10px] text-slate-400">Diskusi antar Member, Supervisor, dan Kordinator</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-indigo-400 font-semibold bg-indigo-950 px-3 py-1 rounded-xl">3 Anggota Aktif</span>
+                        </div>
+
+                        <!-- Chat Area -->
+                        <div class="flex-1 p-6 space-y-4 overflow-y-auto bg-slate-50" id="chatMessageFlow">
+                            <!-- Hardcoded & dynamic simulated chats -->
+                        </div>
+
+                        <!-- Chat Input Box -->
+                        <div class="p-4 border-t border-slate-200 bg-white">
+                            <form id="chatInputForm" class="flex gap-3">
+                                <input type="text" id="chatMessageInput" required placeholder="Tuliskan pertanyaan atau koordinasi di sini..." class="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-md shadow-indigo-100">
+                                    <i class="fa-solid fa-paper-plane"></i> Kirim
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- CUSTOM WORKFLOW MODALS -->
+    
+    <!-- Modal Return -->
+    <div id="returnModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-100 overflow-hidden">
+            <div class="p-5 bg-rose-600 text-white flex justify-between items-center">
+                <h4 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-reply"></i> Proses Return Pengembalian
+                </h4>
+                <button onclick="closeModal('returnModal')" class="text-white hover:text-rose-100 text-xl font-bold">&times;</button>
+            </div>
+            <form id="returnActionForm" class="p-6 space-y-4">
+                <input type="hidden" id="modalReturnConnote">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. Resi Pengembalian / Return Connote <span class="text-rose-500">*</span></label>
+                    <input type="text" id="field-resi-return" required placeholder="EX: RET-EXP882910" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-rose-500 outline-none">
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-150 text-[11px] text-slate-500">
+                    Kasus ini akan otomatis dipindahkan ke status <span class="font-bold text-rose-600">Handover Return</span> untuk diserahkan ke bagian Outbound.
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('returnModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs transition-all">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-xs transition-all">Submit Return</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Antar Ulang -->
+    <div id="auModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg border border-slate-100 overflow-hidden">
+            <div class="p-5 bg-emerald-600 text-white flex justify-between items-center">
+                <h4 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-truck-fast"></i> Proses Antar Ulang (Redelivery)
+                </h4>
+                <button onclick="closeModal('auModal')" class="text-white hover:text-emerald-100 text-xl font-bold">&times;</button>
+            </div>
+            <form id="auActionForm" class="p-6 space-y-4">
+                <input type="hidden" id="modalAuConnote">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Penambahan Alamat Baru / Keterangan Rute Baru <span class="text-rose-500">*</span></label>
+                    <textarea id="field-alamat-tambahan" required rows="3" placeholder="Tuliskan detail ruko/warna rumah, nama jalan alternatif, RT/RW, dan patokan..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-emerald-500 outline-none resize-none"></textarea>
+                </div>
+                
+                <!-- Mock Label Print Layout Inside modal preview -->
+                <div id="printLabelArea" class="bg-slate-50 p-4 rounded-xl border-2 border-dashed border-slate-200 text-slate-700 space-y-2">
+                    <div class="flex justify-between border-b border-slate-300 pb-1.5 items-center">
+                        <span class="font-extrabold text-sm text-emerald-800">EXP REDELIVERY LABEL</span>
+                        <span class="font-mono text-[10px] font-bold" id="labelConnote">EXPXXXXXX</span>
+                    </div>
+                    <div class="text-[11px] space-y-1">
+                        <div><strong>Penerima:</strong> <span id="labelCnee">Suparman Hartono</span></div>
+                        <div><strong>Alamat Baru:</strong> <span id="labelNewAddress" class="italic text-slate-600">Alamat tambahan belum diisi...</span></div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <button type="button" onclick="printRedeliveryLabel()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-750 font-bold rounded-xl text-xs flex items-center gap-2 border border-slate-200 transition-all">
+                        <i class="fa-solid fa-print"></i> Cetak Label (Print)
+                    </button>
+                    <div class="flex gap-3">
+                        <button type="button" onclick="closeModal('auModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs transition-all">Batal</button>
+                        <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs transition-all">Submit &amp; Handover</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Warehouse / ASM -->
+    <div id="warehouseModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-100 overflow-hidden">
+            <div class="p-5 bg-amber-500 text-white flex justify-between items-center">
+                <h4 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse"></i> Proses Tahan di Gudang (Warehouse Hold)
+                </h4>
+                <button onclick="closeModal('warehouseModal')" class="text-white hover:text-amber-100 text-xl font-bold">&times;</button>
+            </div>
+            <form id="warehouseActionForm" class="p-6 space-y-4">
+                <input type="hidden" id="modalWarehouseConnote">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dokumen Lokasi / Rak / Nomor Keranjang Pendukung <span class="text-rose-500">*</span></label>
+                    <input type="text" id="field-dokumen-warehouse" required placeholder="EX: RAK-B2, SEKTOR-UTARA" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-amber-500 outline-none">
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-150 text-[11px] text-slate-500">
+                    Kasus akan dipindahkan ke tab <span class="font-bold text-amber-600">Handover ASM</span> untuk divalidasi oleh Station Manager.
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('warehouseModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs transition-all">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl text-xs transition-all">Submit Hold</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Universal Handover Process Modal (For closing HO Return, HO AU, HO ASM) -->
+    <div id="universalHoModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-100 overflow-hidden">
+            <div class="p-5 bg-indigo-900 text-white flex justify-between items-center">
+                <h4 class="font-bold text-sm flex items-center gap-2" id="hoModalTitle">
+                    Penyelesaian Serah Terima
+                </h4>
+                <button onclick="closeModal('universalHoModal')" class="text-white hover:text-indigo-100 text-xl font-bold">&times;</button>
+            </div>
+            <form id="universalHoForm" class="p-6 space-y-4">
+                <input type="hidden" id="modalHoConnote">
+                <input type="hidden" id="modalHoType"> <!-- return, au, asm -->
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Serah Terima (Kategori HO)</label>
+                    <input type="text" id="field-ho-category-read" class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-500 outline-none" readonly>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Evidence Dokumen HO / Link Berkas Bukti Serah Terima <span class="text-rose-500">*</span></label>
+                    <input type="text" id="field-ho-evidence" required placeholder="EX: https://lampiran-ho-docs-sistem..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-1 focus:ring-indigo-500 outline-none">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('universalHoModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs transition-all">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-950 hover:bg-indigo-900 text-white font-semibold rounded-xl text-xs transition-all">Proses Selesai HO</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Upload Modal Mock -->
+    <div id="bulkUploadModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-100 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h4 class="font-bold text-slate-800 text-sm">Upload Cases / Bulk Action</h4>
+                <button onclick="closeModal('bulkUploadModal')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center bg-slate-50">
+                    <i class="fa-solid fa-file-csv text-slate-400 text-4xl mb-3"></i>
+                    <p class="text-xs font-semibold text-slate-700">Tarik berkas .csv atau .xlsx disini</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Hanya mendukung format ekspor standar Undel</p>
+                </div>
+                <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-150">
+                    <span class="font-bold text-indigo-700 block mb-1">Mekanisme Simulasi:</span>
+                    Klik tombol Generate di bawah untuk mensimulasikan upload 5 kasus baru dari data spreadsheet logistik secara instan.
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+                <button onclick="closeModal('bulkUploadModal')" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-770 rounded-xl text-xs">Batal</button>
+                <button onclick="simulateBulkUpload()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm">Simulasikan Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Feedback Floating Alert -->
+    <div id="toastNotification" class="fixed top-5 right-5 z-50 transform translate-x-72 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-800 flex items-center gap-3">
+            <div class="p-1 bg-emerald-500 rounded-lg text-white">
+                <i class="fa-solid fa-circle-check text-sm"></i>
+            </div>
+            <div>
+                <span class="text-xs font-semibold block" id="toastTitle">Berhasil!</span>
+                <span class="text-[10px] text-slate-400" id="toastBody">Data tersimpan ke database.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION LOGIC & DATABASE ENGINE -->
+    <script>
+        // --- 1. MEMORY STATE & DATABASES ---
+        let agentsDb = [
+            { id: "E001", name: "Budi Santoso", role: "Owner", status: "ACTIVE" },
+            { id: "E002", name: "Amelia Putri", role: "Supervisor", status: "BRIEFING COACHING" },
+            { id: "E003", name: "Deni Saputra", role: "Kordinator", status: "IN A MEETING" },
+            { id: "E004", name: "Fitri Astuti", role: "Admin", status: "ACTIVE" },
+            { id: "E005", name: "Galih Wijaya", role: "Admin", status: "ON A CALL" }
+        ];
+
+        let originDb = ["JAKARTA BARAT", "SURABAYA PUSAT", "BANDUNG KOTA", "MEDAN UTARA", "SEMARANG SELATAN"];
+        let destinationDb = ["BEKASI KOTA", "SIDOARJO", "CIMAHI UTARA", "DELI SERDANG", "DEPOK TIMUR"];
+        let customerDb = [
+            { id: "CUST-001", name: "Shopee Indonesia" },
+            { id: "CUST-002", name: "Tokopedia Official" },
+            { id: "CUST-003", name: "Lazada Merchant Hub" },
+            { id: "CUST-004", name: "Blibli B2B Supply" }
+        ];
+
+        // Core dynamic cases tracking storage with customized HO process status mappings
+        let casesDb = [
+            {
+                rekapDate: "2026-05-20",
+                connote: "EXP882910",
+                idCustomer: "CUST-001",
+                origin: "JAKARTA BARAT",
+                destination: "BEKASI KOTA",
+                service: "REGULER",
+                paymentType: "COD",
+                category: "ALAMAT",
+                caseType: "Alamat Kurang Lengkap",
+                sourceBy: "CS CENTER",
+                infoBy: "Zaskia",
+                bag: "BAG-B02",
+                actionDate: "2026-05-20",
+                actionBy: "Fitri Astuti",
+                closeDate: "2026-05-21",
+                closeBy: "Fitri Astuti",
+                actualSla: 1,
+                priority: "HIGH",
+                status: "On Follow Up Undel", // Core status
+                keterangan: "Alamat tidak ditemukan RT RW kosong",
+                remarks: "Hubungi kembali besok pagi",
+                cnee: "Suparman Hartono",
+                address: "Jl. Mawar Merah No. 12 RT 04, Bekasi Timur",
+                phone: "081299887711",
+                courierId: "C-082",
+                employeeId: "E004",
+                employeeName: "Fitri Astuti",
+                area: "CENTRAL JAKARTA",
+                lastStatus: "AU TO COURIER",
+                evidence: "https://placehold.co/100",
+                noResiReturn: "",
+                alamatTambahan: "",
+                dokumenWarehouse: "",
+                evidenceHO: ""
+            },
+            {
+                rekapDate: "2026-05-22",
+                connote: "EXP882911",
+                idCustomer: "CUST-002",
+                origin: "SURABAYA PUSAT",
+                destination: "SIDOARJO",
+                service: "EXPRESS",
+                paymentType: "PREPAID",
+                category: "PENERIMA",
+                caseType: "Penerima Menolak Paket",
+                sourceBy: "COURIER APP",
+                infoBy: "Sutrisno",
+                bag: "BAG-C05",
+                actionDate: "2026-05-22",
+                actionBy: "Fitri Astuti",
+                closeDate: "",
+                closeBy: "",
+                actualSla: 3,
+                priority: "MEDIUM",
+                status: "On Follow Up Undel",
+                keterangan: "Penerima tidak memesan barang",
+                remarks: "Konfirmasi ke pengirim Shopee",
+                cnee: "Yanti Herawati",
+                address: "Perumahan Indah Blok D-4 Sidoarjo",
+                phone: "081344556600",
+                courierId: "C-011",
+                employeeId: "E004",
+                employeeName: "Fitri Astuti",
+                area: "WEST SURABAYA",
+                lastStatus: "HOLD IN WAREHOUSE",
+                evidence: "",
+                noResiReturn: "",
+                alamatTambahan: "",
+                dokumenWarehouse: "",
+                evidenceHO: ""
+            },
+            {
+                rekapDate: "2026-05-24",
+                connote: "EXP882912",
+                idCustomer: "CUST-003",
+                origin: "BANDUNG KOTA",
+                destination: "CIMAHI UTARA",
+                service: "CARGO",
+                paymentType: "POSTPAID",
+                category: "OPERASIONAL",
+                caseType: "Salah Kirim Hub / Sortir",
+                sourceBy: "WH ADMIN",
+                infoBy: "Rangga",
+                bag: "BAG-A01",
+                actionDate: "2026-05-24",
+                actionBy: "Fitri Astuti",
+                closeDate: "",
+                closeBy: "",
+                actualSla: 4,
+                priority: "URGENT",
+                status: "On Follow Up Undel",
+                keterangan: "Nyasar ke Hub Sumedang",
+                remarks: "Segera oper ulang besok",
+                cnee: "Andi Wijaya",
+                address: "Jl. Cihanjuang No. 89 Cimahi",
+                phone: "081977221144",
+                courierId: "C-145",
+                employeeId: "E004",
+                employeeName: "Fitri Astuti",
+                area: "SOUTH BANDUNG",
+                lastStatus: "AU TO COURIER",
+                evidence: "",
+                noResiReturn: "",
+                alamatTambahan: "",
+                dokumenWarehouse: "",
+                evidenceHO: ""
+            }
+        ];
+
+        // Active User Session State
+        let currentUser = null;
+        let trendInterval = 'day'; 
+        let activeTab = 'home';
+        let idleTimeRemaining = 15 * 60; // 15 Menit in Detik
+        let idleIntervalTimer = null;
+
+        // Chart instance holders
+        let trendChartInstance = null;
+        let statusChartInstance = null;
+        let categoryChartInstance = null;
+        let priorityChartInstance = null;
+        let agentContributionChartInstance = null;
+        let agentSlaChartInstance = null;
+
+        // --- 2. AUTHENTICATION CONTROLLERS ---
+        document.getElementById("loginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const usr = document.getElementById("usernameInput").value.trim();
+            const pass = document.getElementById("passwordInput").value;
+
+            if (pass !== "admin123") {
+                showLoginError("Password salah! Gunakan admin123");
+                return;
+            }
+
+            const foundUser = agentsDb.find(a => a.id === usr);
+            if (!foundUser) {
+                showLoginError("User ID / Employee ID tidak terdaftar!");
+                return;
+            }
+
+            currentUser = foundUser;
+            initDashboardSession();
+        });
+
+        function showLoginError(msg) {
+            const block = document.getElementById("loginError");
+            block.classList.remove("hidden");
+            document.getElementById("loginErrorMsg").textContent = msg;
+        }
+
+        function initDashboardSession() {
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("mainDashboard").classList.remove("hidden");
+
+            document.getElementById("userNameLabel").textContent = currentUser.name;
+            document.getElementById("userRoleLabel").textContent = currentUser.role === 'Admin' ? 'Admin / Tracer' : currentUser.role;
+            document.getElementById("quickEmployeeId").textContent = currentUser.id;
+            
+            const initials = currentUser.name.split(" ").map(n => n[0]).join("").substring(0,2).toUpperCase();
+            document.getElementById("userAvatar").textContent = initials;
+
+            document.getElementById("field-action-by").value = currentUser.name;
+            document.getElementById("field-employee-id").value = currentUser.id;
+            document.getElementById("field-employee-name").value = currentUser.name;
+
+            document.getElementById("myStatusSelect").value = currentUser.status;
+
+            // Define role variables
+            const isTracer = (currentUser.role === 'Admin');
+            const isOwner = (currentUser.role === 'Owner');
+            const isSupervisorOrKordinator = (currentUser.role === 'Supervisor' || currentUser.role === 'Kordinator');
+
+            // Hide/Show sidebar links strictly
+            document.getElementById("nav-home").style.display = isTracer ? "none" : "flex";
+            document.getElementById("nav-report").style.display = isTracer ? "none" : "flex";
+            document.getElementById("nav-database").style.display = isTracer ? "none" : "flex";
+            document.getElementById("nav-chat").style.display = isTracer ? "none" : "flex";
+            document.getElementById("nav-divider-report").style.display = isTracer ? "none" : "block";
+
+            // Coordinator & Supervisor View Live Monitor Card
+            if (currentUser.role === 'Kordinator' || currentUser.role === 'Supervisor' || currentUser.role === 'Owner') {
+                document.getElementById("quickAgentOnlineBar").classList.remove("hidden");
+                document.getElementById("coordinatorMonitorCard").classList.remove("hidden");
+            } else {
+                document.getElementById("quickAgentOnlineBar").classList.add("hidden");
+                document.getElementById("coordinatorMonitorCard").classList.add("hidden");
+            }
+
+            // Create Agent section view permissions (Owner Only)
+            if (isOwner) {
+                document.getElementById("createAgentForm").classList.remove("hidden");
+                document.getElementById("ownerOnlyWarning").classList.add("hidden");
+            } else {
+                document.getElementById("createAgentForm").classList.add("hidden");
+                document.getElementById("ownerOnlyWarning").classList.remove("hidden");
+            }
+
+            // Database insertion forms for Supervisor, Kordinator, and Owner
+            const dbForms = document.querySelectorAll(".db-add-form");
+            dbForms.forEach(form => {
+                form.style.display = (isOwner || isSupervisorOrKordinator) ? "block" : "none";
+            });
+
+            populateDatabaseDropdowns();
+            
+            // Tab routing logic
+            if (isTracer) {
+                switchTab('input'); // Default tab for Admin / Tracer since Home is hidden
+            } else {
+                switchTab('home');
+            }
+            
+            startIdleCountdown();
+            notify("Sukses Masuk", `Selamat bekerja kembali, ${currentUser.name}!`);
+        }
+
+        function startIdleCountdown() {
+            clearInterval(idleIntervalTimer);
+            idleTimeRemaining = 15 * 60; 
+
+            idleIntervalTimer = setInterval(() => {
+                idleTimeRemaining--;
+                
+                const mins = Math.floor(idleTimeRemaining / 60);
+                const secs = idleTimeRemaining % 60;
+                document.getElementById("idleTimer").textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                const percentage = (idleTimeRemaining / (15 * 60)) * 100;
+                const bar = document.getElementById("idleProgressBar");
+                bar.style.width = `${percentage}%`;
+                
+                if (percentage < 25) {
+                    bar.className = "bg-rose-500 h-full transition-all duration-1000";
+                } else if (percentage < 50) {
+                    bar.className = "bg-amber-500 h-full transition-all duration-1000";
+                } else {
+                    bar.className = "bg-indigo-500 h-full transition-all duration-1000";
+                }
+
+                if (idleTimeRemaining <= 0) {
+                    clearInterval(idleIntervalTimer);
+                    handleAutoLogout();
+                }
+            }, 1000);
+        }
+
+        ['mousedown', 'mousemove', 'keypress', 'touchstart'].forEach(evt => {
+            window.addEventListener(evt, () => {
+                if (currentUser) {
+                    idleTimeRemaining = 15 * 60; 
+                }
+            });
+        });
+
+        function handleAutoLogout() {
+            currentUser = null;
+            document.getElementById("mainDashboard").classList.add("hidden");
+            document.getElementById("loginScreen").classList.remove("hidden");
+            document.getElementById("usernameInput").value = "";
+            document.getElementById("passwordInput").value = "";
+            
+            const err = document.getElementById("loginError");
+            err.classList.remove("hidden");
+            document.getElementById("loginErrorMsg").textContent = "Sesi Anda telah berakhir karena tidak ada aktivitas selama 15 menit.";
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            clearInterval(idleIntervalTimer);
+            document.getElementById("mainDashboard").classList.add("hidden");
+            document.getElementById("loginScreen").classList.remove("hidden");
+            document.getElementById("loginError").classList.add("hidden");
+        }
+
+        // --- 3. TAB CONTROLLER ---
+        function switchTab(tabId) {
+            activeTab = tabId;
+            
+            const tabs = ['home', 'input', 'list', 'ho-return', 'ho-au', 'ho-asm', 'report', 'database', 'chat'];
+            tabs.forEach(t => {
+                document.getElementById(`section-${t}`).classList.add("hidden");
+                const btn = document.getElementById(`nav-${t}`);
+                if (btn) {
+                    btn.className = "nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors hover:bg-slate-800 hover:text-white text-slate-400";
+                }
+            });
+
+            document.getElementById(`section-${tabId}`).classList.remove("hidden");
+            
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-colors bg-indigo-600 text-white shadow-lg shadow-indigo-950/20";
+            }
+
+            const titles = {
+                'home': 'Dashboard / Home',
+                'input': 'Recapitulation Cases / Input Cases',
+                'list': 'Daftar Cases (On Follow Up)',
+                'ho-return': 'Handover Return (HO To Outbound)',
+                'ho-au': 'Handover AU Ex Undel (HO To Delivery)',
+                'ho-asm': 'Handover ASM (HO To ASM)',
+                'report': 'Report Users / Report Cases',
+                'database': 'Database Master & Karyawan',
+                'chat': 'Chat Hub & Team Collaboration'
+            };
+            document.getElementById("currentSectionTitle").innerHTML = `<i class="${getIconForTab(tabId)} mr-2 text-indigo-600"></i> ${titles[tabId]}`;
+
+            if (tabId === 'home') {
+                renderHomeCharts();
+            } else if (tabId === 'list') {
+                renderCaseList();
+            } else if (tabId === 'ho-return') {
+                renderHoReturnList();
+            } else if (tabId === 'ho-au') {
+                renderHoAuList();
+            } else if (tabId === 'ho-asm') {
+                renderHoAsmList();
+            } else if (tabId === 'report') {
+                renderReportCharts();
+            } else if (tabId === 'database') {
+                renderDatabaseTab();
+            } else if (tabId === 'chat') {
+                renderChatSection();
+            }
+        }
+
+        function getIconForTab(tabId) {
+            const icons = {
+                'home': 'fa-solid fa-house',
+                'input': 'fa-solid fa-file-pen',
+                'list': 'fa-solid fa-list-check',
+                'ho-return': 'fa-solid fa-reply',
+                'ho-au': 'fa-solid fa-truck-fast',
+                'ho-asm': 'fa-solid fa-boxes-packing',
+                'report': 'fa-solid fa-chart-line',
+                'database': 'fa-solid fa-database',
+                'chat': 'fa-solid fa-comments'
+            };
+            return icons[tabId];
+        }
+
+        // --- 4. DYNAMIC SELECTION BUILDERS ---
+        function populateDatabaseDropdowns() {
+            const custSelect = document.getElementById("field-id-customer");
+            custSelect.innerHTML = '<option value="">Pilih Customer</option>';
+            customerDb.forEach(c => {
+                custSelect.innerHTML += `<option value="${c.id}">${c.name} (${c.id})</option>`;
+            });
+
+            const orgSelect = document.getElementById("field-origin");
+            orgSelect.innerHTML = '<option value="">Pilih Origin</option>';
+            originDb.forEach(o => {
+                orgSelect.innerHTML += `<option value="${o}">${o}</option>`;
+            });
+
+            const destSelect = document.getElementById("field-destination");
+            destSelect.innerHTML = '<option value="">Pilih Destination</option>';
+            destinationDb.forEach(d => {
+                destSelect.innerHTML += `<option value="${d}">${d}</option>`;
+            });
+        }
+
+        function updateCaseTypeDrilldown() {
+            const cat = document.getElementById("field-category").value;
+            const sub = document.getElementById("field-case-type");
+            sub.innerHTML = "";
+
+            const items = {
+                "ALAMAT": [
+                    "Alamat Kurang Lengkap", 
+                    "Pindah Alamat Baru", 
+                    "Alamat Luar Jangkauan Kurir"
+                ],
+                "PENERIMA": [
+                    "Penerima Menolak Paket", 
+                    "Rumah Kosong / Tutup", 
+                    "Penerima Tidak Dikenal"
+                ],
+                "OPERASIONAL": [
+                    "Salah Kirim Hub / Sortir", 
+                    "Paket Terlambat Ditransit", 
+                    "Kurir Kekurangan Unit Armada"
+                ],
+                "FORCE MAJEURE": [
+                    "Banjir / Longsor Jalur Utama", 
+                    "Kerusuhan Wilayah Pengantaran"
+                ]
+            };
+
+            if (items[cat]) {
+                items[cat].forEach(t => {
+                    sub.innerHTML += `<option value="${t}">${t}</option>`;
+                });
+            } else {
+                sub.innerHTML = '<option value="">-- Hubungkan Kategori Dulu --</option>';
+            }
+        }
+
+        function fillMockForm() {
+            document.getElementById("field-rekap-date").value = "2026-05-28";
+            document.getElementById("field-connote").value = "EXP" + Math.floor(100000 + Math.random() * 900000);
+            document.getElementById("field-id-customer").selectedIndex = 1;
+            document.getElementById("field-origin").selectedIndex = 1;
+            document.getElementById("field-destination").selectedIndex = 1;
+            document.getElementById("field-service").value = "REGULER";
+            document.getElementById("field-payment-type").value = "PREPAID";
+            document.getElementById("field-category").value = "ALAMAT";
+            updateCaseTypeDrilldown();
+            document.getElementById("field-case-type").selectedIndex = 0;
+            document.getElementById("field-source-by").value = "CS CENTER";
+            document.getElementById("field-info-by").value = "Winda Astari";
+            document.getElementById("field-bag").value = "BAG-X" + Math.floor(100 + Math.random() * 900);
+            document.getElementById("field-action-date").value = "2026-05-28";
+            document.getElementById("field-close-date").value = "";
+            document.getElementById("field-close-by").value = "";
+            document.getElementById("field-actual-sla").value = 2;
+            document.getElementById("field-priority").value = "HIGH";
+            document.getElementById("field-keterangan").value = "Nomor Handphone Tidak Aktif";
+            document.getElementById("field-remarks").value = "Kirim ulang saat sore hari";
+            document.getElementById("field-cnee").value = "Andika Pratama";
+            document.getElementById("field-address").value = "Dusun Suka Damai RT 01 No. 5, Bekasi";
+            document.getElementById("field-phone").value = "087755442211";
+            document.getElementById("field-courier-id").value = "C-415";
+            document.getElementById("field-area").value = "CENTRAL JAKARTA";
+            document.getElementById("field-last-status").value = "AU TO COURIER";
+            document.getElementById("field-evidence").value = "https://placehold.co/100";
+        }
+
+        // --- 5. DATA MUTATIONS / CRUD CASES ---
+        document.getElementById("recapitulationForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            
+            const newCase = {
+                rekapDate: document.getElementById("field-rekap-date").value,
+                connote: document.getElementById("field-connote").value.trim().toUpperCase(),
+                idCustomer: document.getElementById("field-id-customer").value,
+                origin: document.getElementById("field-origin").value,
+                destination: document.getElementById("field-destination").value,
+                service: document.getElementById("field-service").value,
+                paymentType: document.getElementById("field-payment-type").value,
+                category: document.getElementById("field-category").value,
+                caseType: document.getElementById("field-case-type").value,
+                sourceBy: document.getElementById("field-source-by").value,
+                infoBy: document.getElementById("field-info-by").value,
+                bag: document.getElementById("field-bag").value,
+                actionDate: document.getElementById("field-action-date").value,
+                actionBy: document.getElementById("field-action-by").value,
+                closeDate: document.getElementById("field-close-date").value,
+                closeBy: document.getElementById("field-close-by").value,
+                actualSla: parseInt(document.getElementById("field-actual-sla").value) || 1,
+                priority: document.getElementById("field-priority").value,
+                status: "On Follow Up Undel", // Core initial status
+                keterangan: document.getElementById("field-keterangan").value,
+                remarks: document.getElementById("field-remarks").value,
+                cnee: document.getElementById("field-cnee").value,
+                address: document.getElementById("field-address").value,
+                phone: document.getElementById("field-phone").value,
+                courierId: document.getElementById("field-courier-id").value,
+                employeeId: document.getElementById("field-employee-id").value,
+                employeeName: document.getElementById("field-employee-name").value,
+                area: document.getElementById("field-area").value,
+                lastStatus: document.getElementById("field-last-status").value,
+                evidence: document.getElementById("field-evidence").value,
+                noResiReturn: "",
+                alamatTambahan: "",
+                dokumenWarehouse: "",
+                evidenceHO: ""
+            };
+
+            if (casesDb.some(c => c.connote === newCase.connote)) {
+                notify("Duplikasi Connote", "Nomor connote pengiriman sudah terdaftar!", "rose");
+                return;
+            }
+
+            casesDb.push(newCase);
+            document.getElementById("recapitulationForm").reset();
+            notify("Kasus Tersimpan", "Kasus undelivered baru berhasil didaftarkan ke On Follow Up.");
+            switchTab('list');
+        });
+
+        // Dropdown Selection Routing Handler inside "Daftar Cases"
+        function handleDropdownAction(connote, actionType) {
+            if (!actionType) return;
+            
+            if (actionType === 'Return') {
+                openReturnModal(connote);
+            } else if (actionType === 'Antar Ulang') {
+                openAuModal(connote);
+            } else if (actionType === 'Warehouse') {
+                openWarehouseModal(connote);
+            } else if (actionType === 'Missing') {
+                // Instantly update status to 'Missing' (Processed like special case or left in status tracking)
+                const idx = casesDb.findIndex(c => c.connote === connote);
+                if (idx !== -1) {
+                    casesDb[idx].status = "Missing";
+                    casesDb[idx].lastStatus = "LOST IN TRANSIT";
+                    notify("Kasus Missing", `Kasus ${connote} ditandai sebagai Missing / Hilang.`, "rose");
+                    renderCaseList();
+                }
+            }
+            
+            // Reset dropdown selection element visual
+            document.getElementById(`action-select-${connote}`).value = "";
+        }
+
+        // --- POPUP ACTION MODALS LOGIC ---
+        
+        // Open Return Modal
+        function openReturnModal(connote) {
+            document.getElementById("modalReturnConnote").value = connote;
+            document.getElementById("field-resi-return").value = "RET-" + connote;
+            document.getElementById("returnModal").classList.remove("hidden");
+        }
+
+        // Open Antar Ulang (AU) Modal
+        function openAuModal(connote) {
+            const caseObj = casesDb.find(c => c.connote === connote);
+            document.getElementById("modalAuConnote").value = connote;
+            document.getElementById("field-alamat-tambahan").value = "";
+            document.getElementById("labelConnote").textContent = connote;
+            document.getElementById("labelCnee").textContent = caseObj ? caseObj.cnee : "N/A";
+            document.getElementById("labelNewAddress").textContent = "Tuliskan alamat tambahan di kolom atas...";
+            document.getElementById("auModal").classList.remove("hidden");
+
+            // Real-time label preview sync
+            document.getElementById("field-alamat-tambahan").oninput = function() {
+                document.getElementById("labelNewAddress").textContent = this.value || "Tuliskan alamat tambahan di kolom atas...";
+            };
+        }
+
+        // Open Warehouse (Hold/ASM) Modal
+        function openWarehouseModal(connote) {
+            document.getElementById("modalWarehouseConnote").value = connote;
+            document.getElementById("field-dokumen-warehouse").value = "";
+            document.getElementById("warehouseModal").classList.remove("hidden");
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add("hidden");
+        }
+
+        // Action Form Submissions
+        document.getElementById("returnActionForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const connote = document.getElementById("modalReturnConnote").value;
+            const resi = document.getElementById("field-resi-return").value.trim();
+
+            const idx = casesDb.findIndex(c => c.connote === connote);
+            if (idx !== -1) {
+                casesDb[idx].status = "Handover Return";
+                casesDb[idx].noResiReturn = resi;
+                casesDb[idx].lastStatus = "RETURN PROCESS TO OUTBOUND";
+                notify("Transisi Return", `Succeed! Kasus ${connote} dialihkan ke Handover Return.`);
+                closeModal("returnModal");
+                renderCaseList();
+            }
+        });
+
+        document.getElementById("auActionForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const connote = document.getElementById("modalAuConnote").value;
+            const alamat = document.getElementById("field-alamat-tambahan").value.trim();
+
+            const idx = casesDb.findIndex(c => c.connote === connote);
+            if (idx !== -1) {
+                casesDb[idx].status = "Handover AU Ex Undel";
+                casesDb[idx].alamatTambahan = alamat;
+                casesDb[idx].lastStatus = "AU PROCESS TO COURIER";
+                notify("Transisi Antar Ulang", `Kasus ${connote} dialihkan ke Handover AU Ex Undel.`);
+                closeModal("auModal");
+                renderCaseList();
+            }
+        });
+
+        document.getElementById("warehouseActionForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const connote = document.getElementById("modalWarehouseConnote").value;
+            const doc = document.getElementById("field-dokumen-warehouse").value.trim();
+
+            const idx = casesDb.findIndex(c => c.connote === connote);
+            if (idx !== -1) {
+                casesDb[idx].status = "Handover ASM";
+                casesDb[idx].dokumenWarehouse = doc;
+                casesDb[idx].lastStatus = "WAREHOUSE HOLD FOR ASM";
+                notify("Transisi Warehouse", `Kasus ${connote} dialihkan ke Handover ASM.`);
+                closeModal("warehouseModal");
+                renderCaseList();
+            }
+        });
+
+        // Trigger Local Print Layout
+        function printRedeliveryLabel() {
+            window.print();
+        }
+
+        // Universal HO Closing Modal Setup
+        function openUniversalHoModal(connote, hoType) {
+            document.getElementById("modalHoConnote").value = connote;
+            document.getElementById("modalHoType").value = hoType;
+            document.getElementById("field-ho-evidence").value = "";
+
+            const titleMap = {
+                'return': 'Penyelesaian HO Return (Closed HO To Outbound)',
+                'au': 'Penyelesaian HO Antar Ulang (Closed HO To Delivery)',
+                'asm': 'Penyelesaian HO Warehouse (Closed HO To ASM)'
+            };
+
+            const catMap = {
+                'return': 'Closed HO To Outbound',
+                'au': 'Closed HO To Delivery',
+                'asm': 'Closed HO To ASM'
+            };
+
+            document.getElementById("hoModalTitle").innerHTML = `<i class="fa-solid fa-file-signature"></i> ${titleMap[hoType]}`;
+            document.getElementById("field-ho-category-read").value = catMap[hoType];
+            document.getElementById("universalHoModal").classList.remove("hidden");
+        }
+
+        document.getElementById("universalHoForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const connote = document.getElementById("modalHoConnote").value;
+            const hoType = document.getElementById("modalHoType").value;
+            const evidence = document.getElementById("field-ho-evidence").value.trim();
+
+            const idx = casesDb.findIndex(c => c.connote === connote);
+            if (idx !== -1) {
+                const catMap = {
+                    'return': 'Closed HO To Outbound',
+                    'au': 'Closed HO To Delivery',
+                    'asm': 'Closed HO To ASM'
+                };
+                
+                casesDb[idx].status = catMap[hoType];
+                casesDb[idx].evidenceHO = evidence;
+                casesDb[idx].closeDate = new Date().toISOString().split("T")[0];
+                casesDb[idx].closeBy = currentUser.name;
+                casesDb[idx].lastStatus = "CLOSED HANDOVER APPROVED";
+
+                notify("Handover Selesai", `Kasus ${connote} sukses berstatus ${catMap[hoType]}!`);
+                closeModal("universalHoModal");
+
+                // Re-render current active tab view
+                if (hoType === 'return') renderHoReturnList();
+                else if (hoType === 'au') renderHoAuList();
+                else if (hoType === 'asm') renderHoAsmList();
+            }
+        });
+
+        // Bulk simulated file generator
+        function triggerBulkUpload() {
+            document.getElementById("bulkUploadModal").classList.remove("hidden");
+        }
+        function simulateBulkUpload() {
+            const names = ["Andi", "Rani", "Bagus", "Devi"];
+            const cats = ["ALAMAT", "PENERIMA", "OPERASIONAL"];
+            for (let i = 0; i < 4; i++) {
+                const con = "BULK" + Math.floor(100000 + Math.random() * 900000);
+                const isCat = cats[Math.floor(Math.random() * cats.length)];
+                casesDb.push({
+                    rekapDate: "2026-05-28",
+                    connote: con,
+                    idCustomer: "CUST-002",
+                    origin: "JAKARTA BARAT",
+                    destination: "BEKASI KOTA",
+                    service: "REGULER",
+                    paymentType: "PREPAID",
+                    category: isCat,
+                    caseType: isCat === "ALAMAT" ? "Alamat Kurang Lengkap" : "Rumah Kosong",
+                    sourceBy: "CS CENTER",
+                    infoBy: "System Bulk Upload",
+                    bag: "BAG-B99",
+                    actionDate: "2026-05-28",
+                    actionBy: currentUser.name,
+                    closeDate: "",
+                    closeBy: "",
+                    actualSla: 2,
+                    priority: "MEDIUM",
+                    status: "On Follow Up Undel",
+                    keterangan: "Data massal otomatis",
+                    remarks: "Cek langsung lapangan",
+                    cnee: names[i] + " Kurniawan",
+                    address: "Jl. Industri Raya No. " + (i*5+2),
+                    phone: "08988771122" + i,
+                    courierId: "C-902",
+                    employeeId: currentUser.id,
+                    employeeName: currentUser.name,
+                    area: "CENTRAL JAKARTA",
+                    lastStatus: "AU TO COURIER",
+                    evidence: "",
+                    noResiReturn: "",
+                    alamatTambahan: "",
+                    dokumenWarehouse: "",
+                    evidenceHO: ""
+                });
+            }
+            closeModal("bulkUploadModal");
+            notify("Bulk Upload Sukses", "Berhasil menyinkronkan 4 kasus logistik baru ke On Follow Up!");
+            switchTab('list');
+        }
+
+        // --- 6. RENDERERS & TABLES ENGINE ---
+        
+        function renderCaseList() {
+            const tableBody = document.getElementById("caseTableBody");
+            tableBody.innerHTML = "";
+
+            // Only view cases with status "On Follow Up Undel"
+            let filtered = casesDb.filter(c => c.status === "On Follow Up Undel");
+
+            let sorted = [...filtered];
+            const sortVal = document.getElementById("listSortBy").value;
+            if (sortVal === 'priority') {
+                const map = { "URGENT": 3, "HIGH": 2, "MEDIUM": 1 };
+                sorted.sort((a,b) => (map[b.priority] || 0) - (map[a.priority] || 0));
+            } else {
+                sorted.reverse();
+            }
+
+            if (sorted.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada paket aktif berstatus On Follow Up Undel.</td></tr>`;
+                return;
+            }
+
+            sorted.forEach(c => {
+                let prioColor = "bg-slate-100 text-slate-600";
+                if (c.priority === 'URGENT') prioColor = "bg-rose-600 text-white font-bold animate-pulse";
+                if (c.priority === 'HIGH') prioColor = "bg-amber-600 text-white font-semibold";
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-4 font-bold text-indigo-700">${c.connote}</td>
+                        <td class="p-4 font-semibold text-slate-800">${c.cnee}</td>
+                        <td class="p-4 text-slate-500">${c.destination}</td>
+                        <td class="p-4">
+                            <span class="px-2 py-0.5 rounded text-[10px] ${prioColor}">${c.priority}</span>
+                        </td>
+                        <td class="p-4 font-medium text-slate-700">${c.employeeName}</td>
+                        <td class="p-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">${c.status}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <select id="action-select-${c.connote}" onchange="handleDropdownAction('${c.connote}', this.value)" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <option value="">-- Pilih Tindakan --</option>
+                                <option value="Return">↩️ Return</option>
+                                <option value="Antar Ulang">🚚 Antar Ulang</option>
+                                <option value="Warehouse">🏢 Warehouse</option>
+                                <option value="Missing">⚠️ Missing</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderHoReturnList() {
+            const tableBody = document.getElementById("hoReturnTableBody");
+            tableBody.innerHTML = "";
+
+            let items = casesDb.filter(c => c.status === "Handover Return" || c.status === "Closed HO To Outbound");
+
+            if (items.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada dokumen serah terima return terdaftar.</td></tr>`;
+                return;
+            }
+
+            items.forEach(c => {
+                const isClosed = c.status === "Closed HO To Outbound";
+                const badge = isClosed 
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-100" 
+                    : "bg-rose-50 text-rose-700 border border-rose-100";
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-4 font-bold text-indigo-700">${c.connote}</td>
+                        <td class="p-4 font-mono text-slate-600 font-semibold">${c.noResiReturn || '-'}</td>
+                        <td class="p-4 text-slate-800 font-semibold">${c.cnee}</td>
+                        <td class="p-4 text-slate-500">${c.destination}</td>
+                        <td class="p-4 text-slate-500">${c.actualSla} Hari</td>
+                        <td class="p-4">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${c.status}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            ${isClosed 
+                                ? `<span class="text-emerald-600 text-xs font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check"></i> HO Selesai</span>`
+                                : `<button onclick="openUniversalHoModal('${c.connote}', 'return')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">HO Outbound</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderHoAuList() {
+            const tableBody = document.getElementById("hoAuTableBody");
+            tableBody.innerHTML = "";
+
+            let items = casesDb.filter(c => c.status === "Handover AU Ex Undel" || c.status === "Closed HO To Delivery");
+
+            if (items.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada dokumen antar ulang terdaftar.</td></tr>`;
+                return;
+            }
+
+            items.forEach(c => {
+                const isClosed = c.status === "Closed HO To Delivery";
+                const badge = isClosed 
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-100" 
+                    : "bg-blue-50 text-blue-700 border border-blue-100";
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-4 font-bold text-indigo-700">${c.connote}</td>
+                        <td class="p-4 text-slate-600 font-medium italic">${c.alamatTambahan || '-'}</td>
+                        <td class="p-4 text-slate-800 font-semibold">${c.cnee}</td>
+                        <td class="p-4 text-slate-500">${c.actualSla} Hari</td>
+                        <td class="p-4">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${c.status}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            ${isClosed 
+                                ? `<span class="text-emerald-600 text-xs font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check"></i> HO Selesai</span>`
+                                : `<button onclick="openUniversalHoModal('${c.connote}', 'au')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">HO Delivery</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderHoAsmList() {
+            const tableBody = document.getElementById("hoAsmTableBody");
+            tableBody.innerHTML = "";
+
+            let items = casesDb.filter(c => c.status === "Handover ASM" || c.status === "Closed HO To ASM");
+
+            if (items.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada dokumen penahanan warehouse terdaftar.</td></tr>`;
+                return;
+            }
+
+            items.forEach(c => {
+                const isClosed = c.status === "Closed HO To ASM";
+                const badge = isClosed 
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-100" 
+                    : "bg-amber-50 text-amber-700 border border-amber-100";
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-4 font-bold text-indigo-700">${c.connote}</td>
+                        <td class="p-4 text-slate-600 font-medium font-mono">${c.dokumenWarehouse || '-'}</td>
+                        <td class="p-4 text-slate-800 font-semibold">${c.cnee}</td>
+                        <td class="p-4 text-slate-500">${c.actualSla} Hari</td>
+                        <td class="p-4">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${c.status}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            ${isClosed 
+                                ? `<span class="text-emerald-600 text-xs font-bold flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check"></i> HO Selesai</span>`
+                                : `<button onclick="openUniversalHoModal('${c.connote}', 'asm')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold shadow-sm transition-all">HO ASM</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderHomeCharts() {
+            const tot = casesDb.length;
+            const del = casesDb.filter(c => c.status === 'Closed HO To Delivery').length;
+            const hold = casesDb.filter(c => c.status === 'Handover ASM' || c.status === 'Closed HO To ASM').length;
+            const ret = casesDb.filter(c => c.status === 'Handover Return' || c.status === 'Closed HO To Outbound').length;
+
+            document.getElementById("statTotalCases").textContent = tot;
+            document.getElementById("statDelivered").textContent = del;
+            document.getElementById("statHold").textContent = hold;
+            document.getElementById("statReturned").textContent = ret;
+
+            // 1. Trend Line chart
+            if (trendChartInstance) trendChartInstance.destroy();
+            const ctx1 = document.getElementById("trendChart").getContext("2d");
+            
+            let trendLabels = [];
+            let trendData = [];
+            if (trendInterval === 'day') {
+                trendLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+                trendData = [12, 19, 15, 8, tot, 14, 9];
+            } else if (trendInterval === 'week') {
+                trendLabels = ["W-1", "W-2", "W-3", "W-4"];
+                trendData = [45, 62, tot * 3, 58];
+            } else {
+                trendLabels = ["Jan", "Feb", "Mar", "Apr", "May"];
+                trendData = [180, 240, 290, 310, tot * 8];
+            }
+
+            trendChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: trendLabels,
+                    datasets: [{
+                        label: 'Undel Cases Volume',
+                        data: trendData,
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 2. Status Doughnut Chart
+            if (statusChartInstance) statusChartInstance.destroy();
+            const ctx2 = document.getElementById("statusChart").getContext("2d");
+            statusChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ["On Follow Up", "HO AU (Delivery)", "HO ASM", "HO Return"],
+                    datasets: [{
+                        data: [
+                            casesDb.filter(c => c.status === 'On Follow Up Undel').length, 
+                            del, 
+                            hold, 
+                            ret
+                        ],
+                        backgroundColor: ["#3b82f6", "#10b981", "#f59e0b", "#f43f5e"]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 3. Category Bar Chart
+            if (categoryChartInstance) categoryChartInstance.destroy();
+            const ctx3 = document.getElementById("categoryChart").getContext("2d");
+            categoryChartInstance = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: ["Alamat", "Penerima", "Operasional", "Force Majeure"],
+                    datasets: [{
+                        label: 'Total Kasus',
+                        data: [
+                            casesDb.filter(c => c.category === 'ALAMAT').length + 5,
+                            casesDb.filter(c => c.category === 'PENERIMA').length + 2,
+                            casesDb.filter(c => c.category === 'OPERASIONAL').length + 1,
+                            casesDb.filter(c => c.category === 'FORCE MAJEURE').length
+                        ],
+                        backgroundColor: '#6366f1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 4. Priority radar chart
+            if (priorityChartInstance) priorityChartInstance.destroy();
+            const ctx4 = document.getElementById("priorityChart").getContext("2d");
+            priorityChartInstance = new Chart(ctx4, {
+                type: 'polarArea',
+                data: {
+                    labels: ["URGENT", "HIGH", "MEDIUM"],
+                    datasets: [{
+                        data: [
+                            casesDb.filter(c => c.priority === 'URGENT').length,
+                            casesDb.filter(c => c.priority === 'HIGH').length,
+                            casesDb.filter(c => c.priority === 'MEDIUM').length
+                        ],
+                        backgroundColor: ["rgba(244, 63, 94, 0.7)", "rgba(245, 158, 11, 0.7)", "rgba(59, 130, 246, 0.7)"]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function applyHomeFilters() {
+            notify("Pencarian Diterapkan", "Data analitik dashboard disinkronkan berdasarkan range tanggal terpilih.");
+            renderHomeCharts();
+        }
+
+        // --- 7. SECTION 4: USER REPORT CONTROLLERS ---
+        function renderReportCharts() {
+            if (agentContributionChartInstance) agentContributionChartInstance.destroy();
+            const ctx1 = document.getElementById("agentContributionChart").getContext("2d");
+            agentContributionChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ["Budi S", "Amelia P", "Deni S", "Fitri A", "Galih W"],
+                    datasets: [
+                        {
+                            label: 'Target KPI (Kasus)',
+                            data: [35, 35, 20, 40, 30],
+                            backgroundColor: '#e2e8f0'
+                        },
+                        {
+                            label: 'Diselesaikan',
+                            data: [38, 32, 25, 42, 18],
+                            backgroundColor: '#4f46e5'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } }
+                }
+            });
+
+            if (agentSlaChartInstance) agentSlaChartInstance.destroy();
+            const ctx2 = document.getElementById("agentSlaChart").getContext("2d");
+            agentSlaChartInstance = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ["Mgg 1", "Mgg 2", "Mgg 3", "Mgg 4"],
+                    datasets: [
+                        {
+                            label: 'Target SLA (1.5 Hari)',
+                            data: [1.5, 1.5, 1.5, 1.5],
+                            borderColor: '#f59e0b',
+                            borderDash: [5, 5],
+                            fill: false
+                        },
+                        {
+                            label: 'Rata-rata Fitri A',
+                            data: [1.2, 1.4, 0.9, 1.3],
+                            borderColor: '#10b981',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function applyReportFilters() {
+            notify("Report Sesi Diterapkan", "SLA dan KPI agen dikalkulasi ulang sesuai masa periode.");
+            renderReportCharts();
+        }
+
+        // --- 8. SECTION 5: DATABASE PANEL ---
+        function switchDbSubTab(tab) {
+            document.querySelectorAll(".db-sub-tab").forEach(t => {
+                t.className = "db-sub-tab px-4 py-2 border-b-2 border-transparent text-slate-500 font-semibold text-sm hover:text-slate-800";
+            });
+            document.getElementById(`db-tab-${tab}`).className = "db-sub-tab px-4 py-2 border-b-2 border-indigo-600 text-indigo-600 font-bold text-sm";
+            
+            if (tab === 'agent') {
+                document.getElementById("db-content-agent").classList.remove("hidden");
+                document.getElementById("db-content-other").classList.add("hidden");
+                renderDatabaseTab();
+            } else {
+                document.getElementById("db-content-agent").classList.add("hidden");
+                document.getElementById("db-content-other").classList.remove("hidden");
+                renderOtherDbList();
+            }
+        }
+
+        function renderDatabaseTab() {
+            const liveGrid = document.getElementById("agentLiveStatusGrid");
+            liveGrid.innerHTML = "";
+            agentsDb.forEach(a => {
+                let badge = "bg-slate-800 text-slate-400";
+                if (a.status === 'ACTIVE') badge = "bg-emerald-950 text-emerald-300 border border-emerald-800";
+                if (a.status === 'ISOMA') badge = "bg-amber-950 text-amber-300 border border-amber-800";
+                if (a.status === 'ON A CALL') badge = "bg-blue-950 text-blue-300 border border-blue-800";
+                if (a.status === 'IN A MEETING') badge = "bg-indigo-950 text-indigo-300 border border-indigo-800";
+                if (a.status === 'TOILET') badge = "bg-rose-950 text-rose-300 border border-rose-800";
+
+                liveGrid.innerHTML += `
+                    <div class="p-3 bg-slate-850 rounded-xl border border-slate-800/80">
+                        <span class="text-[10px] text-slate-400 block">${a.role}</span>
+                        <h5 class="text-xs font-bold text-white leading-tight mt-0.5 truncate">${a.name}</h5>
+                        <div class="mt-2">
+                            <span class="px-2 py-0.5 rounded text-[9px] font-bold ${badge}">${a.status}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const tBody = document.getElementById("agentTableBody");
+            tBody.innerHTML = "";
+            agentsDb.forEach(a => {
+                tBody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-bold text-slate-900">${a.id}</td>
+                        <td class="p-4 font-semibold text-slate-700">${a.name}</td>
+                        <td class="p-4 font-medium">${a.role}</td>
+                        <td class="p-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${a.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Create new account agent from form input
+        document.getElementById("createAgentForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const id = document.getElementById("newAgentId").value.trim().toUpperCase();
+            const name = document.getElementById("newAgentName").value.trim();
+            const role = document.getElementById("newAgentRole").value;
+
+            if (agentsDb.some(a => a.id === id)) {
+                notify("ID Gagal", "Employee ID sudah digunakan karyawan lain!", "rose");
+                return;
+            }
+
+            agentsDb.push({ id, name, role, status: "ACTIVE" });
+            document.getElementById("createAgentForm").reset();
+            renderDatabaseTab();
+            notify("Registrasi Sukses", `Karyawan ${name} ditambahkan ke sistem.`);
+        });
+
+        document.getElementById("addOriginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const val = document.getElementById("newOriginInput").value.trim().toUpperCase();
+            if (originDb.includes(val)) {
+                notify("Gagal Tambah", "Origin sudah terdaftar di database!", "rose");
+                return;
+            }
+            originDb.push(val);
+            document.getElementById("newOriginInput").value = "";
+            renderOtherDbList();
+            populateDatabaseDropdowns();
+            notify("Origin Ditambahkan", `${val} sukses didaftarkan sebagai Origin.`);
+        });
+
+        document.getElementById("addDestinationForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const val = document.getElementById("newDestinationInput").value.trim().toUpperCase();
+            if (destinationDb.includes(val)) {
+                notify("Gagal Tambah", "Destinasi sudah terdaftar di database!", "rose");
+                return;
+            }
+            destinationDb.push(val);
+            document.getElementById("newDestinationInput").value = "";
+            renderOtherDbList();
+            populateDatabaseDropdowns();
+            notify("Destinasi Ditambahkan", `${val} sukses didaftarkan sebagai Destinasi.`);
+        });
+
+        document.getElementById("addCustomerForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const id = document.getElementById("newCustId").value.trim().toUpperCase();
+            const name = document.getElementById("newCustName").value.trim();
+            if (customerDb.some(c => c.id === id)) {
+                notify("Gagal Tambah", "Customer ID sudah terdaftar!", "rose");
+                return;
+            }
+            customerDb.push({ id, name });
+            document.getElementById("newCustId").value = "";
+            document.getElementById("newCustName").value = "";
+            renderOtherDbList();
+            populateDatabaseDropdowns();
+            notify("Customer Ditambahkan", `${name} sukses didaftarkan.`);
+        });
+
+        // Other databases items
+        function renderOtherDbList() {
+            const originList = document.getElementById("db-origin-list");
+            originList.innerHTML = "";
+            originDb.forEach(o => {
+                originList.innerHTML += `
+                    <div class="px-4 py-3 text-xs flex justify-between items-center hover:bg-slate-50">
+                        <span class="font-semibold text-slate-700">${o}</span>
+                        <span class="text-[10px] text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-bold uppercase">Origin</span>
+                    </div>
+                `;
+            });
+            document.getElementById("badge-total-origin").textContent = `${originDb.length} Area`;
+
+            const destList = document.getElementById("db-destination-list");
+            destList.innerHTML = "";
+            destinationDb.forEach(d => {
+                destList.innerHTML += `
+                    <div class="px-4 py-3 text-xs flex justify-between items-center hover:bg-slate-50">
+                        <span class="font-semibold text-slate-700">${d}</span>
+                        <span class="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-bold uppercase">Destinasi</span>
+                    </div>
+                `;
+            });
+            document.getElementById("badge-total-destination").textContent = `${destinationDb.length} Area`;
+
+            const cust = document.getElementById("db-customer-list");
+            cust.innerHTML = "";
+            customerDb.forEach(c => {
+                cust.innerHTML += `
+                    <div class="px-4 py-3 text-xs flex justify-between items-center hover:bg-slate-50">
+                        <div>
+                            <span class="font-bold text-slate-800 block">${c.name}</span>
+                            <span class="text-[10px] text-slate-400">${c.id}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-bold">VIP</span>
+                    </div>
+                `;
+            });
+            document.getElementById("badge-total-customer").textContent = `${customerDb.length} Cust`;
+        }
+
+        // --- 9. SECTION 6: CHAT HUB ---
+        let teamChats = [
+            { sender: "Amelia Putri", role: "Supervisor", text: "Tolong follow up kasus connote EXP882911 secepatnya.", time: "14:20" },
+            { sender: "Deni Saputra", role: "Kordinator", text: "Siap, sudah dikoordinasikan ke kurir area Surabaya.", time: "14:22" },
+            { sender: "Fitri Astuti", role: "Admin", text: "Paket EXP882910 alamat RT/RW kosong sudah selesai di-deliver.", time: "14:45" }
+        ];
+
+        function renderChatSection() {
+            const flow = document.getElementById("chatMessageFlow");
+            flow.innerHTML = "";
+            
+            teamChats.forEach(c => {
+                const isMe = currentUser && c.sender === currentUser.name;
+                const bubbleBg = isMe ? "bg-indigo-600 text-white" : "bg-white text-slate-800 border border-slate-200";
+                const wrapper = isMe ? "flex flex-col items-end" : "flex flex-col items-start";
+                
+                flow.innerHTML += `
+                    <div class="${wrapper} space-y-1">
+                        <span class="text-[10px] text-slate-400 font-semibold px-1">${c.sender} (${c.role})</span>
+                        <div class="p-3 rounded-2xl max-w-sm text-xs shadow-sm ${bubbleBg}">
+                            <p class="leading-relaxed font-medium whitespace-pre-line">${c.text}</p>
+                            <span class="block text-[9px] text-right mt-1.5 ${isMe ? 'text-indigo-200' : 'text-slate-400'}">${c.time}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            flow.scrollTop = flow.scrollHeight;
+            document.getElementById("chatBadge").textContent = teamChats.length;
+        }
+
+        document.getElementById("chatInputForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const msg = document.getElementById("chatMessageInput").value.trim();
+            if (!msg) return;
+
+            const timeNow = new Date().toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' });
+            teamChats.push({
+                sender: currentUser.name,
+                role: currentUser.role,
+                text: msg,
+                time: timeNow
+            });
+
+            document.getElementById("chatMessageInput").value = "";
+            renderChatSection();
+        });
+
+        // --- 10. SYSTEM UTILS ---
+        function notify(title, msg, type = "indigo") {
+            const toast = document.getElementById("toastNotification");
+            document.getElementById("toastTitle").textContent = title;
+            document.getElementById("toastBody").textContent = msg;
+            
+            toast.className = "fixed top-5 right-5 z-50 transform translate-x-0 transition-all duration-300 pointer-events-none";
+            
+            setTimeout(() => {
+                toast.className = "fixed top-5 right-5 z-50 transform translate-x-72 transition-all duration-300 pointer-events-none";
+            }, 3000);
+        }
+
+        // Sync local active status change to global DB
+        document.getElementById("myStatusSelect").addEventListener("change", function() {
+            if (!currentUser) return;
+            const newStatus = this.value;
+            currentUser.status = newStatus;
+            
+            const idx = agentsDb.findIndex(a => a.id === currentUser.id);
+            if (idx !== -1) {
+                agentsDb[idx].status = newStatus;
+            }
+
+            let indicator = "bg-emerald-500";
+            if (newStatus === 'ISOMA') indicator = "bg-amber-500";
+            if (newStatus === 'ON A CALL' || newStatus === 'IN A MEETING') indicator = "bg-indigo-500";
+            if (newStatus === 'TOILET') indicator = "bg-rose-500";
+            
+            document.getElementById("userStatusIndicator").className = `absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-800 ${indicator}`;
+
+            notify("Status Berubah", `Status aktivitas Anda sekarang: ${newStatus}`);
+        });
+
+        // AUTO-INIT ON PAGE LOAD
+        window.onload = function() {
+            const td = new Date().toISOString().split("T")[0];
+            document.getElementById("homeFromDate").value = "2026-05-01";
+            document.getElementById("homeThruDate").value = td;
+            document.getElementById("reportFromDate").value = "2026-05-01";
+            document.getElementById("reportThruDate").value = td;
+        }
+    </script>
+</body>
+</html>
